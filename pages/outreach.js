@@ -244,7 +244,8 @@ export default function Outreach() {
   const selectedAgent = agents.find(a => a.vapi_agent_id === form.agentId)
   const isSalesCampaign = agents.find(a => a.vapi_agent_id === newCampaign.agentId)?.purpose === 'sales'
   const dncAgeDays = newCampaign.dncCheckedAt ? Math.floor((Date.now() - new Date(newCampaign.dncCheckedAt).getTime()) / 86400000) : null
-  const dncValid = !isSalesCampaign || (dncAgeDays !== null && dncAgeDays >= 0 && dncAgeDays <= 30)
+  // DNCR washes are managed manually (2026-12-02): the date is optional, but a date older than 30 days still warns
+  const dncValid = !isSalesCampaign || !newCampaign.dncCheckedAt || (dncAgeDays !== null && dncAgeDays >= 0 && dncAgeDays <= 30)
   if (authLoading) return null
 
   return (
@@ -511,7 +512,7 @@ export default function Outreach() {
                   <div className="notice info">
                     Cold-call campaign. Before uploading, wash your list against the <a href="https://www.donotcall.gov.au/industry/" target="_blank" rel="noreferrer" style={{ color: '#1e4fa8', fontWeight: 700 }}>Do Not Call Register</a> and remove any registered numbers. Numbers on the Mash do-not-call list are removed automatically.
                   </div>
-                  <label className="field-label">Date list was washed against the Do Not Call Register *</label>
+                  <label className="field-label">Date list was washed against the Do Not Call Register (optional)</label>
                   <input type="date" className="field" value={newCampaign.dncCheckedAt} max={new Date().toISOString().slice(0, 10)}
                     onChange={e => setNewCampaign(c => ({ ...c, dncCheckedAt: e.target.value }))} />
                   {newCampaign.dncCheckedAt && !dncValid && <div className="csv-error">Wash results are only valid for 30 days. Re-wash the list first.</div>}

@@ -370,9 +370,9 @@ export default function Leads() {
                 </div>
                 <div className="note info" style={{ margin: 0 }}>
                   {[...new Set(selectedRows.map(l => l.industry))].map(k => { const i = (data.industries || []).find(x => x.key === k); return i ? <div key={k}><strong>{i.label}:</strong> {i.days.join(', ')} {i.windows.map(w => w.join('–')).join(' and ')}</div> : null })}
-                  <div style={{ marginTop: 6 }}>One call at a time. Every lead must have a Do Not Call Register wash from the last 30 days.</div>
+                  <div style={{ marginTop: 6 }}>One call at a time. You manage Do Not Call Register washes yourself, so make sure these numbers have been washed in the last 30 days.</div>
                 </div>
-                {selectedRows.some(l => (washAge(l.dncr_checked_at) ?? 99) > 30) && <div className="note warn" style={{ margin: 0 }}>{selectedRows.filter(l => (washAge(l.dncr_checked_at) ?? 99) > 30).length} selected leads need a DNCR wash first.</div>}
+                {selectedRows.some(l => (washAge(l.dncr_checked_at) ?? 99) > 30) && <div className="note warn" style={{ margin: 0 }}>{selectedRows.filter(l => (washAge(l.dncr_checked_at) ?? 99) > 30).length} selected leads have no DNCR wash recorded here.</div>}
               </div>
               <div className="mf"><button className="btn" onClick={() => setModal(null)}>Cancel</button>
                 <button className="btn primary" disabled={busy} onClick={() => run(() => api('/leads/campaign', { ids: [...selected], name: form.name, startAt: new Date(`${form.startDate}T${form.startTime}:00`).toISOString() }), r => `Created ${r.campaigns.length} campaign${r.campaigns.length === 1 ? '' : 's'}: ${r.campaigns.map(c => `${c.name} (${c.contacts})`).join(', ')}. Mash will only call inside each industry's window.`)}>{busy ? 'Creating…' : 'Start calling'}</button></div>
